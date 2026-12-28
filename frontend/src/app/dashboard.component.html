@@ -1,0 +1,82 @@
+<div class="shell">
+  <header class="bar">
+    <div class="brand">
+      <strong>Product inventory</strong>
+      <small>Stock from uploaded Excel files</small>
+    </div>
+    <div class="actions">
+      <button type="button" class="clear" (click)="clearAll()" [disabled]="clearing || total === 0">
+        {{ clearing ? 'Deleting…' : 'Delete all' }}
+      </button>
+      <label class="import">
+        {{ uploading ? 'Uploading…' : 'Import Data' }}
+        <input type="file" accept=".xls,.xlsx" (change)="pick($event)" [disabled]="uploading" />
+      </label>
+    </div>
+  </header>
+
+  <main class="page">
+    <p class="banner ok" *ngIf="notice">{{ notice }}</p>
+    <p class="banner bad" *ngIf="problem">{{ problem }}</p>
+
+    <section class="cards">
+      <article>
+        <span>Total products</span>
+        <strong>{{ summary.totalProducts }}</strong>
+      </article>
+      <article>
+        <span>Total inventory value</span>
+        <strong>{{ summary.totalValue | number: '1.2-2' }}</strong>
+      </article>
+      <article>
+        <span>Average stock age</span>
+        <strong>{{ summary.averageStockAge | number: '1.1-1' }} <small>days</small></strong>
+      </article>
+    </section>
+
+    <div class="table-wrap">
+      <p-table
+        [value]="items"
+        [lazy]="true"
+        [paginator]="true"
+        [rows]="pageSize"
+        [totalRecords]="total"
+        [first]="first"
+        [sortField]="sort"
+        [sortOrder]="direction === 'asc' ? 1 : -1"
+        [showCurrentPageReport]="true"
+        currentPageReportTemplate="{totalRecords} records"
+        (onLazyLoad)="onLazy($event)"
+        [tableStyle]="{ 'min-width': '50rem' }"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="sku">SKU <p-sortIcon field="sku"></p-sortIcon></th>
+            <th pSortableColumn="name">Product <p-sortIcon field="name"></p-sortIcon></th>
+            <th pSortableColumn="category">Category <p-sortIcon field="category"></p-sortIcon></th>
+            <th pSortableColumn="purchaseDate">Purchase date <p-sortIcon field="purchaseDate"></p-sortIcon></th>
+            <th pSortableColumn="unitPrice">Unit price <p-sortIcon field="unitPrice"></p-sortIcon></th>
+            <th pSortableColumn="quantity">Qty <p-sortIcon field="quantity"></p-sortIcon></th>
+            <th pSortableColumn="stockAge">Stock age <p-sortIcon field="stockAge"></p-sortIcon></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row>
+          <tr>
+            <td>{{ row.sku }}</td>
+            <td>{{ row.name }}</td>
+            <td>{{ row.category }}</td>
+            <td>{{ dateLabel(row.purchaseDate) }}</td>
+            <td>{{ row.unitPrice | number: '1.2-2' }}</td>
+            <td>{{ row.quantity }}</td>
+            <td>{{ row.stockAge }}d</td>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="emptymessage">
+          <tr>
+            <td colspan="7">No products yet. Use Import Data to load an Excel file.</td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </main>
+</div>
